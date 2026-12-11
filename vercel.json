@@ -4,6 +4,7 @@
   "trailingSlash": false,
   "functions": {
     "api/index.js": {
+      "maxDuration": 30,
       "includeFiles": "{*.html,assets/**,private/**,lib/**,logo.png.jpg,rungta-logo.webp}"
     }
   },
