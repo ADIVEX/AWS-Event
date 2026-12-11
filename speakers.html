@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Speakers &amp; Coordinators | Rungta University Event Hub</title>
+<meta name="description" content="Meet the industry speakers, AWS architects, faculty coordinators, and student leads across Rungta University events.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--font-display:'IBM Plex Mono',monospace;--font-body:'IBM Plex Mono',monospace;--aws-dark:#02040a;--aws-blue:#00A8E1;--aws-orange:#FF9900;--text-primary:#ffffff;--text-secondary:rgba(255,255,255,0.72);--text-muted:rgba(255,255,255,0.45);}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{font-family:var(--font-body);background:var(--aws-dark);color:var(--text-primary);overflow-x:hidden;line-height:1.6;}
+#bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+.bg-grid{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(77,181,255,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(77,181,255,0.035) 1px,transparent 1px);background-size:44px 44px;}
+nav,section,.footer,.page-header{position:relative;z-index:1;}
+.glass{background:rgba(255,255,255,0.03);backdrop-filter:blur(24px) saturate(180%);border:1px solid rgba(255,255,255,0.08);border-radius:20px;overflow:hidden;}
+.nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:16px 24px;}
+.nav-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:14px 24px;background:rgba(2,4,10,0.65);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.08);border-radius:16px;gap:12px;}
+.nav-logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:14px;color:white;text-decoration:none;flex-shrink:0;}
+.nav-links{display:flex;gap:20px;list-style:none;}
+.nav-links a{color:var(--text-secondary);text-decoration:none;font-size:13px;font-weight:500;white-space:nowrap;}
+.nav-links a:hover,.nav-links a.active{color:var(--text-primary);}
+.nav-actions{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.nav-admin{padding:8px 14px;border:1px solid rgba(77,181,255,0.4);color:#4db5ff;background:rgba(77,181,255,0.06);border-radius:10px;font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap;}
+.nav-cta{padding:9px 18px;background:linear-gradient(135deg,var(--aws-blue),#0077b6);color:white;border-radius:10px;font-weight:600;font-size:13px;text-decoration:none;white-space:nowrap;}
+.mobile-btn{display:none;background:none;border:none;color:white;font-size:24px;cursor:pointer;}
+.mobile-menu{display:none;position:fixed;top:80px;left:24px;right:24px;background:rgba(2,4,10,0.97);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:20px;z-index:999;flex-direction:column;gap:14px;}
+.mobile-menu.open{display:flex;}
+.mobile-menu a{color:var(--text-secondary);text-decoration:none;font-size:15px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
+
+.page-header{min-height:36vh;display:flex;align-items:center;justify-content:center;padding:135px 24px 40px;text-align:center;}
+.section-num{display:inline-block;font-size:12px;font-weight:700;color:var(--aws-blue);letter-spacing:2px;margin-bottom:12px;text-transform:uppercase;}
+.section-title{font-size:clamp(30px,5vw,48px);font-weight:800;letter-spacing:-1.5px;margin-bottom:14px;line-height:1.1;}
+.section-desc{font-size:16px;color:var(--text-secondary);max-width:620px;margin:0 auto;}
+.container{max-width:1200px;margin:0 auto;padding:0 24px;}
+
+.keynote-card{display:grid;grid-template-columns:1fr 1.5fr;gap:38px;align-items:center;padding:36px;margin-bottom:56px;}
+.keynote-image{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:1;}
+.keynote-image img{width:100%;height:100%;object-fit:cover;}
+.keynote-badge{position:absolute;top:14px;left:14px;padding:5px 12px;background:linear-gradient(135deg,var(--aws-blue),var(--aws-orange));border-radius:6px;font-size:11px;font-weight:700;text-transform:uppercase;}
+.keynote-content h3{font-size:28px;font-weight:800;margin-bottom:8px;}
+.kn-role{font-size:15px;color:var(--aws-blue);font-weight:600;margin-bottom:4px;}
+.kn-company{font-size:13px;color:var(--text-muted);margin-bottom:16px;}
+.keynote-content p{color:var(--text-secondary);font-size:14px;margin-bottom:14px;}
+
+.filter-row{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:28px;}
+.filter-select{padding:11px 16px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.14);border-radius:10px;color:white;font-family:inherit;font-size:13px;}
+.filter-select option{background:#0a0f1c;}
+
+.speakers-full{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:24px;margin-bottom:80px;}
+.speaker-card-full{transition:transform 0.3s ease, border-color 0.3s ease;}
+.speaker-card-full:hover{transform:translateY(-6px);border-color:rgba(0,168,225,0.35);}
+.speaker-img-full{width:100%;aspect-ratio:1;overflow:hidden;}
+.speaker-img-full img{width:100%;height:100%;object-fit:cover;}
+.speaker-info-full{padding:22px;}
+.speaker-name-full{font-size:19px;font-weight:700;margin-bottom:4px;}
+.speaker-role-full{font-size:13px;color:var(--aws-blue);font-weight:600;margin-bottom:4px;}
+.speaker-company-full{font-size:12px;color:var(--text-muted);margin-bottom:10px;}
+.speaker-event-ref{font-size:11px;color:#FF9900;margin-bottom:10px;}
+.speaker-bio{font-size:13px;color:var(--text-secondary);line-height:1.6;}
+.speaker-tags{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap;}
+.speaker-tag{padding:3px 10px;background:rgba(0,168,225,0.08);border:1px solid rgba(0,168,225,0.18);border-radius:6px;font-size:10px;font-weight:600;text-transform:uppercase;color:var(--aws-blue);}
+
+.footer{padding:44px 24px 28px;border-top:1px solid rgba(255,255,255,0.06);}
+.footer-bottom{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;color:var(--text-muted);font-size:12px;}
+
+@media(max-width:1040px){.nav-links{display:none;}.mobile-btn{display:block;}.keynote-card{grid-template-columns:1fr;}}
+@media(max-width:640px){.nav-cta{display:none;}}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<canvas id="bg-canvas"></canvas>
+
+<div class="nav" id="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <img src="assets/sbg-logo.svg" alt="AWS Student Builders Group" width="36" height="36" style="border-radius:6px;display:block;flex-shrink:0;">
+      <div>
+        <div style="font-weight:700;color:white;font-size:14px;">Rungta University</div>
+        <div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;">AWS Student Builders Group</div>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="events.html">Events</a></li>
+      <li><a href="speakers.html" class="active">Speakers</a></li>
+      <li><a href="agenda.html">Agenda</a></li>
+      <li><a href="venue.html">Venues</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="/admin-login" class="nav-admin">Admin Portal</a>
+      <a href="register.html" class="nav-cta">Register Free</a>
+      <button class="mobile-btn" onclick="toggleMobile()" aria-label="Menu">☰</button>
+    </div>
+  </div>
+</div>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">Home</a><a href="events.html">Events</a><a href="speakers.html">Speakers</a>
+  <a href="agenda.html">Agenda</a><a href="venue.html">Venues</a><a href="about.html">About</a><a href="register.html">Register</a>
+</div>
+
+<section class="page-header">
+  <div class="container">
+    <div class="section-num">02 // Speakers &amp; Campus Leads</div>
+    <h1 class="section-title">Meet Our Speakers &amp; Mentors.</h1>
+    <p class="section-desc">Industry architects, ML specialists, Rungta faculty coordinators, and student club leads powering our event calendar.</p>
+  </div>
+</section>
+
+<section style="padding-bottom:40px;">
+  <div class="container">
+    <div id="keynoteContainer"></div>
+
+    <div class="filter-row">
+      <div>
+        <h2 style="font-size:24px;">Full Speaker Lineup</h2>
+        <p style="font-size:13px;color:var(--text-muted);">Live roster loaded from the university event database.</p>
+      </div>
+      <select id="speakerEventFilter" class="filter-select">
+        <option value="all">All Campus Events</option>
+      </select>
+    </div>
+
+    <div class="speakers-full" id="speakersList"></div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-bottom">
+    <span style="display:inline-flex;align-items:center;gap:8px;"><img src="assets/sbg-logo.svg" alt="AWS Student Builders Group" width="22" height="22" style="border-radius:4px;">© 2026 Rungta University · AWS Student Builders Group · <a href="mailto:ap2027286@gmail.com" style="color:var(--aws-blue);text-decoration:none;">ap2027286@gmail.com</a></span>
+    <span><a href="events.html" style="color:var(--aws-blue);text-decoration:none;">Events</a> · <a href="register.html" style="color:var(--aws-blue);text-decoration:none;">Register</a> · <a href="venue.html" style="color:var(--aws-blue);text-decoration:none;">Venues</a></span>
+  </div>
+</footer>
+
+<script src="assets/portal-api.js"></script>
+<script>
+(async function () {
+  const API = window.RungtaPortalAPI;
+  const esc = API.escapeHtml;
+  const catalog = await API.getCatalog(true);
+  const events = catalog.events;
+  const sel = document.getElementById('speakerEventFilter');
+
+  events.forEach(ev => {
+    const opt = document.createElement('option');
+    opt.value = ev.id;
+    opt.textContent = ev.title;
+    sel.appendChild(opt);
+  });
+
+  function renderSpeakers() {
+    const all = catalog.speakers;
+    const keynote = all.find(s => s.isKeynote) || all[0];
+    const knBox = document.getElementById('keynoteContainer');
+    if (keynote) {
+      const knEv = events.find(e => e.id === keynote.eventId);
+      knBox.innerHTML = `
+        <div class="keynote-card glass">
+          <div class="keynote-image">
+            <img src="${esc(keynote.image)}" alt="${esc(keynote.name)}">
+            <div class="keynote-badge">Keynote Speaker</div>
+          </div>
+          <div class="keynote-content">
+            <h3>${esc(keynote.name)}</h3>
+            <div class="kn-role">${esc(keynote.role)}</div>
+            <div class="kn-company">${esc(keynote.org)}${knEv ? ' · ' + esc(knEv.title) : ''}</div>
+            <p>${esc(keynote.bio)}</p>
+            <div class="speaker-tags">
+              ${(keynote.tags || []).map(t => `<span class="speaker-tag">${esc(t)}</span>`).join('')}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    const filterVal = sel.value;
+    const list = all.filter(s => filterVal === 'all' || s.eventId === filterVal);
+    const grid = document.getElementById('speakersList');
+    if (!list.length) {
+      grid.innerHTML = '<div class="glass" style="grid-column:1/-1;padding:32px;text-align:center;color:var(--text-muted);">No speakers assigned to this event yet.</div>';
+      return;
+    }
+
+    grid.innerHTML = list.map(s => {
+      const ev = events.find(e => e.id === s.eventId);
+      return `
+        <div class="speaker-card-full glass">
+          <div class="speaker-img-full"><img src="${esc(s.image)}" alt="${esc(s.name)}" loading="lazy"></div>
+          <div class="speaker-info-full">
+            <div class="speaker-name-full">${esc(s.name)}</div>
+            <div class="speaker-role-full">${esc(s.role)}</div>
+            <div class="speaker-company-full">${esc(s.org)}</div>
+            ${ev ? `<div class="speaker-event-ref">Event: ${esc(ev.title)}</div>` : ''}
+            <div class="speaker-bio">${esc(s.bio)}</div>
+            <div class="speaker-tags">${(s.tags || []).map(t => `<span class="speaker-tag">${esc(t)}</span>`).join('')}</div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  sel.addEventListener('change', renderSpeakers);
+  renderSpeakers();
+})();
+
+function toggleMobile() { document.getElementById('mobileMenu').classList.toggle('open'); }
+(function(){
+  const canvas = document.getElementById('bg-canvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const CYAN = '77,181,255';
+  let W, H, pts;
+  function init(){ W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight; pts=Array.from({length:50},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-0.5)*0.45,vy:(Math.random()-0.5)*0.45,r:Math.random()*1.5+0.5})); }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;});
+    for(let i=0;i<pts.length;i++){for(let j=i+1;j<pts.length;j++){const d=Math.hypot(pts[i].x-pts[j].x,pts[i].y-pts[j].y);if(d<140){ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.strokeStyle=`rgba(${CYAN},${(1-d/140)*0.55})`;ctx.stroke();}}}
+    pts.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(${CYAN},0.85)`;ctx.fill();});
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', init);
+  init(); draw();
+})();
+</script>
+</body>
+</html>

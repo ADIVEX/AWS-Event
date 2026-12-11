@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Event Agenda &amp; Schedule | Rungta University Event Hub</title>
+<meta name="description" content="Dynamic schedule and timeline for all Rungta University campus events, hackathons, and workshops.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--font-display:'IBM Plex Mono',monospace;--font-body:'IBM Plex Mono',monospace;--aws-dark:#02040a;--aws-blue:#00A8E1;--aws-orange:#FF9900;--text-primary:#ffffff;--text-secondary:rgba(255,255,255,0.72);--text-muted:rgba(255,255,255,0.45);}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{font-family:var(--font-body);background:var(--aws-dark);color:var(--text-primary);overflow-x:hidden;line-height:1.6;}
+#bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+.bg-grid{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(77,181,255,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(77,181,255,0.035) 1px,transparent 1px);background-size:44px 44px;}
+nav,section,.footer,.page-header{position:relative;z-index:1;}
+.glass{background:rgba(255,255,255,0.03);backdrop-filter:blur(24px) saturate(180%);border:1px solid rgba(255,255,255,0.08);border-radius:20px;}
+.nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:16px 24px;}
+.nav-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:14px 24px;background:rgba(2,4,10,0.65);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.08);border-radius:16px;gap:12px;}
+.nav-logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:14px;color:white;text-decoration:none;flex-shrink:0;}
+.nav-links{display:flex;gap:20px;list-style:none;}
+.nav-links a{color:var(--text-secondary);text-decoration:none;font-size:13px;font-weight:500;white-space:nowrap;}
+.nav-links a:hover,.nav-links a.active{color:var(--text-primary);}
+.nav-actions{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.nav-admin{padding:8px 14px;border:1px solid rgba(77,181,255,0.4);color:#4db5ff;background:rgba(77,181,255,0.06);border-radius:10px;font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap;}
+.nav-cta{padding:9px 18px;background:linear-gradient(135deg,var(--aws-blue),#0077b6);color:white;border-radius:10px;font-weight:600;font-size:13px;text-decoration:none;white-space:nowrap;}
+.mobile-btn{display:none;background:none;border:none;color:white;font-size:24px;cursor:pointer;}
+.mobile-menu{display:none;position:fixed;top:80px;left:24px;right:24px;background:rgba(2,4,10,0.97);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:20px;z-index:999;flex-direction:column;gap:14px;}
+.mobile-menu.open{display:flex;}
+.mobile-menu a{color:var(--text-secondary);text-decoration:none;font-size:15px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
+
+.page-header{min-height:36vh;display:flex;align-items:center;justify-content:center;padding:135px 24px 40px;text-align:center;}
+.section-num{display:inline-block;font-size:12px;font-weight:700;color:var(--aws-blue);letter-spacing:2px;margin-bottom:12px;text-transform:uppercase;}
+.section-title{font-size:clamp(30px,5vw,48px);font-weight:800;letter-spacing:-1.5px;margin-bottom:14px;line-height:1.1;}
+.section-desc{font-size:16px;color:var(--text-secondary);max-width:620px;margin:0 auto;}
+.container{max-width:1100px;margin:0 auto;padding:0 24px;}
+
+.filter-bar{display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;margin-bottom:36px;}
+.event-select{padding:12px 18px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.14);border-radius:12px;color:white;font-family:inherit;font-size:13px;min-width:290px;}
+.event-select option{background:#0a0f1c;}
+.schedule-tab{padding:11px 22px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;color:var(--text-secondary);font-weight:600;font-size:13px;font-family:inherit;cursor:pointer;}
+.schedule-tab.active,.schedule-tab:hover{background:rgba(0,168,225,0.12);border-color:rgba(0,168,225,0.35);color:var(--aws-blue);}
+
+.timeline{position:relative;padding-left:38px;max-width:840px;margin:0 auto 80px;}
+.timeline::before{content:'';position:absolute;left:12px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--aws-blue),var(--aws-orange));}
+.timeline-item{position:relative;margin-bottom:22px;padding:24px;}
+.timeline-item::before{content:'';position:absolute;left:-33px;top:28px;width:14px;height:14px;background:var(--aws-dark);border:3px solid var(--aws-blue);border-radius:50%;}
+.timeline-time{font-size:13px;font-weight:700;color:var(--aws-orange);margin-bottom:6px;}
+.timeline-title{font-size:17px;font-weight:700;margin-bottom:5px;}
+.timeline-speaker{font-size:13px;color:var(--text-secondary);}
+.timeline-tag{display:inline-block;padding:4px 10px;background:rgba(0,168,225,0.1);border-radius:6px;font-size:11px;font-weight:700;text-transform:uppercase;color:var(--aws-blue);margin-top:10px;}
+
+.phase-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:80px;}
+.phase-card{padding:24px;}
+.phase-num{font-size:11px;color:var(--text-muted);letter-spacing:1.2px;margin-bottom:10px;}
+.phase-card h4{font-size:16px;margin-bottom:8px;}
+.phase-card p{font-size:13px;color:var(--text-secondary);}
+
+.footer{padding:48px 24px 28px;border-top:1px solid rgba(255,255,255,0.06);}
+.footer-bottom{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;color:var(--text-muted);font-size:12px;}
+
+@media(max-width:1040px){.nav-links{display:none;}.mobile-btn{display:block;}}
+@media(max-width:768px){.nav-cta{display:none;}.phase-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<canvas id="bg-canvas"></canvas>
+
+<div class="nav" id="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <img src="assets/sbg-logo.svg" alt="AWS Student Builders Group" width="36" height="36" style="border-radius:6px;display:block;flex-shrink:0;">
+      <div>
+        <div style="font-weight:700;color:white;font-size:14px;">Rungta University</div>
+        <div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;">AWS Student Builders Group</div>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="events.html">Events</a></li>
+      <li><a href="speakers.html">Speakers</a></li>
+      <li><a href="agenda.html" class="active">Agenda</a></li>
+      <li><a href="venue.html">Venues</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="/admin-login" class="nav-admin">Admin Portal</a>
+      <a href="register.html" class="nav-cta">Register Free</a>
+      <button class="mobile-btn" onclick="toggleMobile()" aria-label="Menu">☰</button>
+    </div>
+  </div>
+</div>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">Home</a><a href="events.html">Events</a><a href="speakers.html">Speakers</a>
+  <a href="agenda.html">Agenda</a><a href="venue.html">Venues</a><a href="about.html">About</a><a href="register.html">Register</a>
+</div>
+
+<section class="page-header">
+  <div class="container">
+    <div class="section-num">04 // Live Event Schedules</div>
+    <h1 class="section-title">Campus Agenda &amp; Timelines.</h1>
+    <p class="section-desc">Switch between Rungta University events to inspect session slots, workshops, and check-in milestones.</p>
+  </div>
+</section>
+
+<section style="padding-bottom:40px;">
+  <div class="container">
+    <div class="filter-bar">
+      <select id="agendaEventSelect" class="event-select"></select>
+      <button class="schedule-tab active" data-type="all">All Sessions</button>
+      <button class="schedule-tab" data-type="main">Main Stage</button>
+      <button class="schedule-tab" data-type="workshop">Workshops &amp; Labs</button>
+    </div>
+
+    <div id="agendaEventBanner" class="glass" style="max-width:840px;margin:0 auto 28px;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;"></div>
+    <div class="timeline" id="agendaTimeline"></div>
+
+    <div style="text-align:center;margin-bottom:28px;">
+      <div class="section-num">05 // Event Lifecycle</div>
+      <h2 style="font-size:28px;margin-bottom:8px;">From Registration to Certificate</h2>
+    </div>
+    <div class="phase-grid">
+      <div class="phase-card glass"><div class="phase-num">STEP 01</div><h4>Online Seat Booking</h4><p>Select your event &amp; track in the registration portal and get an instant Registration ID.</p></div>
+      <div class="phase-card glass"><div class="phase-num">STEP 02</div><h4>Campus Desk Check-In</h4><p>Coordinators verify your Registration ID (<code>RU-2026-XXXXXX</code>) at the venue desk.</p></div>
+      <div class="phase-card glass"><div class="phase-num">STEP 03</div><h4>Participate &amp; Certify</h4><p>Checked-in attendees qualify for digital participation certificates and swag.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-bottom">
+    <span style="display:inline-flex;align-items:center;gap:8px;"><img src="assets/sbg-logo.svg" alt="AWS Student Builders Group" width="22" height="22" style="border-radius:4px;">© 2026 Rungta University · AWS Student Builders Group · <a href="mailto:ap2027286@gmail.com" style="color:var(--aws-blue);text-decoration:none;">ap2027286@gmail.com</a></span>
+    <span><a href="events.html" style="color:var(--aws-blue);text-decoration:none;">Events</a> · <a href="register.html" style="color:var(--aws-blue);text-decoration:none;">Register</a> · <a href="venue.html" style="color:var(--aws-blue);text-decoration:none;">Venues</a></span>
+  </div>
+</footer>
+
+<script src="assets/portal-api.js"></script>
+<script>
+(async function () {
+  const API = window.RungtaPortalAPI;
+  const esc = API.escapeHtml;
+  const catalog = await API.getCatalog(true);
+  const sel = document.getElementById('agendaEventSelect');
+  let trackFilter = 'all';
+
+  const events = catalog.events;
+  const params = new URLSearchParams(window.location.search);
+  const preEvent = params.get('event');
+
+  sel.innerHTML = events.map(e => `<option value="${esc(e.id)}">${esc(e.title)} (${esc(e.displayDate)})</option>`).join('');
+  if (preEvent && events.some(e => e.id === preEvent)) sel.value = preEvent;
+
+  function render() {
+    const ev = events.find(e => e.id === sel.value) || events[0];
+    if (!ev) return;
+    document.getElementById('agendaEventBanner').innerHTML = `
+      <div>
+        <div style="font-size:12px;color:#FF9900;text-transform:uppercase;">${esc(ev.organizer)}</div>
+        <div style="font-size:16px;font-weight:700;">${esc(ev.title)}</div>
+        <div style="font-size:12px;color:var(--text-muted);">📅 ${esc(ev.displayDate)} · ${esc(ev.time)} · 📍 ${esc(ev.venue)}</div>
+      </div>
+      <a href="register.html?event=${encodeURIComponent(ev.id)}" class="nav-cta">Register for This Event →</a>
+    `;
+
+    const slots = catalog.schedule.filter(s => s.eventId === ev.id && (trackFilter === 'all' || s.trackType === trackFilter));
+    const tl = document.getElementById('agendaTimeline');
+    if (!slots.length) {
+      tl.innerHTML = '<div class="timeline-item glass"><div class="timeline-title">Detailed schedule coming soon</div><div class="timeline-speaker">Session timings for this event will be published shortly by the organizing committee.</div></div>';
+      return;
+    }
+    tl.innerHTML = slots.map(s => `
+      <div class="timeline-item glass">
+        <div class="timeline-time">${esc(s.time)}</div>
+        <div class="timeline-title">${esc(s.title)}</div>
+        <div class="timeline-speaker">${esc(s.speaker)}</div>
+        <span class="timeline-tag">${esc(s.tag)} · ${esc(s.trackType)}</span>
+      </div>`).join('');
+  }
+
+  sel.addEventListener('change', render);
+  document.querySelectorAll('.schedule-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.schedule-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      trackFilter = btn.dataset.type;
+      render();
+    });
+  });
+
+  render();
+})();
+
+function toggleMobile() { document.getElementById('mobileMenu').classList.toggle('open'); }
+(function(){
+  const canvas = document.getElementById('bg-canvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const CYAN = '77,181,255';
+  let W, H, pts;
+  function init(){ W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight; pts=Array.from({length:50},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-0.5)*0.45,vy:(Math.random()-0.5)*0.45,r:Math.random()*1.5+0.5})); }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;});
+    for(let i=0;i<pts.length;i++){for(let j=i+1;j<pts.length;j++){const d=Math.hypot(pts[i].x-pts[j].x,pts[i].y-pts[j].y);if(d<140){ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.strokeStyle=`rgba(${CYAN},${(1-d/140)*0.55})`;ctx.stroke();}}}
+    pts.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(${CYAN},0.85)`;ctx.fill();});
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', init);
+  init(); draw();
+})();
+</script>
+</body>
+</html>

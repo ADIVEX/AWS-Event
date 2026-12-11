@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tracks &amp; Domains · Rungta University Event Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<canvas id="aurora"></canvas>
+<div class="grain"></div>
+<div class="bg-glow-global"></div>
+<div class="vignette"></div>
+
+<header id="siteHeader">
+  <div class="nav-inner">
+    <a href="index.html" class="brand">
+      <img src="assets/sbg-logo.svg" alt="AWS Student Builders Group" width="36" height="36" style="border-radius:6px;display:block;flex-shrink:0;margin-right:10px;">
+      <div class="nav-brand-text">
+        <div style="font-weight:700; letter-spacing:0.6px; line-height:1.2; color:white; font-size:14px;">Rungta University</div>
+        <div class="nav-brand-sub" style="font-size:10px; color:#8b949e; text-transform:uppercase; letter-spacing:1px; margin-top:2px;">AWS Student Builders Group</div>
+      </div>
+    </a>
+    <nav class="links">
+      <a href="index.html">Home</a>
+      <a href="events.html">Events</a>
+      <a href="tracks.html" class="active">Tracks</a>
+      <a href="agenda.html">Agenda</a>
+      <a href="speakers.html">Speakers</a>
+      <a href="venue.html">Venues</a>
+      <a href="about.html">About</a>
+    </nav>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <a href="/admin-login" class="nav-admin-link">Admin Portal</a>
+      <a href="register.html" class="btn btn-primary">Register</a>
+      <div class="burger" id="burger" onclick="toggleMobile()"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-menu glass glass-tight" id="mobileMenu">
+  <a href="index.html">Home</a>
+  <a href="events.html">Events</a>
+  <a href="tracks.html" class="active">Tracks</a>
+  <a href="agenda.html">Agenda</a>
+  <a href="speakers.html">Speakers</a>
+  <a href="venue.html">Venues</a>
+  <a href="about.html">About</a>
+  <a href="register.html">Register</a>
+</div>
+
+<main>
+  <section class="page-hero wrap">
+    <div class="eyebrow" style="justify-content:center;">03 // Campus Tracks &amp; Domains</div>
+    <h1>Tracks Across Every Campus Event.</h1>
+    <p>From flagship AWS Cloud &amp; GenAI tracks to 24-hour hackathon themes, cybersecurity CTFs, and cultural showcases.</p>
+  </section>
+
+  <section class="wrap" style="padding-top:0;">
+    <div class="tabs" id="trackCategoryTabs">
+      <button class="tab active" data-cat="all">All Categories</button>
+      <button class="tab" data-cat="Technical">Technical</button>
+      <button class="tab" data-cat="Hackathon">Hackathons</button>
+      <button class="tab" data-cat="Workshop">Workshops</button>
+      <button class="tab" data-cat="Seminar">Seminars</button>
+      <button class="tab" data-cat="Cultural">Cultural</button>
+    </div>
+
+    <div class="track-grid" id="dynamicTracksGrid"></div>
+  </section>
+
+  <div class="wrap">
+    <div class="register-banner glass reveal">
+      <h2>Pick an event &amp; reserve your seat.</h2>
+      <p>Select your event and preferred track during registration — instant digital pass issued upon submission.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <a href="register.html" class="btn btn-primary btn-lg">Register Now</a>
+        <a href="events.html" class="btn btn-ghost btn-lg">Browse All Events</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="brand" style="display:flex;align-items:center;gap:8px;"><img src="assets/sbg-logo.svg" alt="AWS Student Builders Group" width="24" height="24" style="border-radius:4px;">Rungta University · Student Builders Group</div>
+        <p>Centralized campus event portal for Rungta University, Bhilai — connecting students with clubs, labs, and workshops.</p>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <h5>Event</h5>
+          <a href="events.html">Events</a>
+          <a href="agenda.html">Agenda</a>
+          <a href="speakers.html">Speakers</a>
+        </div>
+        <div class="footer-col">
+          <h5>Portal</h5>
+          <a href="venue.html">Venues &amp; FAQ</a>
+          <a href="register.html">Register</a>
+          <a href="about.html">About</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Rungta University Event Cell</span>
+      <span>Bhilai, Chhattisgarh, India</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/portal-api.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(async function () {
+  const API = window.RungtaPortalAPI;
+  const esc = API.escapeHtml;
+  const catalog = await API.getCatalog(true);
+  let activeCat = 'all';
+
+  function renderTracks() {
+    const grid = document.getElementById('dynamicTracksGrid');
+    const events = catalog.events.filter(e => activeCat === 'all' || e.category === activeCat);
+    const cards = [];
+    events.forEach(ev => {
+      (ev.tracks || []).forEach((trackName, idx) => {
+        cards.push(`
+          <div class="track-card glass glass-tight">
+            <span class="track-tag">${esc(ev.category.toUpperCase())} · TRACK 0${idx + 1}</span>
+            <h3>${esc(trackName)}</h3>
+            <p style="margin-bottom:14px;">Part of <strong>${esc(ev.title)}</strong> (${esc(ev.displayDate)}) at ${esc(ev.venue)}.</p>
+            <a href="register.html?event=${encodeURIComponent(ev.id)}&track=${encodeURIComponent(trackName)}" style="color:var(--cyan);font-size:0.8rem;font-weight:600;">Register for this track →</a>
+          </div>`);
+      });
+    });
+    grid.innerHTML = cards.length ? cards.join('') : '<div class="glass" style="grid-column:1/-1;padding:32px;text-align:center;color:var(--slate);">No tracks in this category yet.</div>';
+  }
+
+  document.querySelectorAll('#trackCategoryTabs .tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#trackCategoryTabs .tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeCat = btn.dataset.cat;
+      renderTracks();
+    });
+  });
+
+  renderTracks();
+})();
+</script>
+</body>
+</html>
