@@ -5,215 +5,433 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Login | Rungta University Event Hub</title>
 <meta name="robots" content="noindex, nofollow">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #0b0f17;
-  --panel: #111824;
-  --border: rgba(255,255,255,0.09);
-  --accent: #38bdf8;
-  --accent-hover: #7dd3fc;
-  --text: #f8fafc;
-  --muted: #94a3b8;
-  --danger: #f87171;
-  --font-mono: 'IBM Plex Mono', monospace;
-  --font-sans: 'IBM Plex Sans', sans-serif;
+  --bg:       #0a0d14;
+  --panel:    #0f1420;
+  --panel2:   #131a29;
+  --border:   rgba(148,178,222,0.14);
+  --cyan:     #38bdf8;
+  --cyan2:    #22d3ee;
+  --blue:     #1e88e5;
+  --ice:      #eaf1fb;
+  --slate:    #93a1b8;
+  --slate-d:  #5c6b82;
+  --success:  #34d399;
+  --danger:   #f87171;
+  --amber:    #fbbf24;
+  --mono:     'IBM Plex Mono', monospace;
+  --ease:     cubic-bezier(.16,.8,.24,1);
 }
-* { margin: 0; padding: 0; box-sizing: border-box; }
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { height:100%; }
 body {
-  font-family: var(--font-sans);
+  font-family: var(--mono);
   background: var(--bg);
-  color: var(--text);
+  color: var(--ice);
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 24px;
+  position: relative;
+  overflow-x: hidden;
 }
+
+/* ── ambient bg ── */
 .bg-grid {
   position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  background-image: linear-gradient(rgba(56,189,248,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(56,189,248,0.03) 1px, transparent 1px);
-  background-size: 40px 40px;
+  background-image:
+    linear-gradient(rgba(56,189,248,0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56,189,248,0.032) 1px, transparent 1px);
+  background-size: 42px 42px;
 }
-.login-card {
+.bg-glow-a {
+  position: fixed; width: 500px; height: 500px; border-radius: 50%; z-index: 0; pointer-events: none;
+  background: radial-gradient(circle, rgba(30,136,229,0.11) 0%, transparent 70%);
+  top: -120px; right: -80px;
+  animation: drift 18s ease-in-out infinite alternate;
+}
+.bg-glow-b {
+  position: fixed; width: 380px; height: 380px; border-radius: 50%; z-index: 0; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,153,0,0.07) 0%, transparent 70%);
+  bottom: -60px; left: -60px;
+  animation: drift 24s ease-in-out infinite alternate-reverse;
+}
+@keyframes drift { 0% { transform: translate(0,0); } 100% { transform: translate(40px,50px); } }
+
+/* ── card ── */
+.card {
   position: relative; z-index: 1;
-  width: 100%; max-width: 420px;
-  background: var(--panel);
+  width: 100%; max-width: 440px;
+  background: linear-gradient(160deg, rgba(255,255,255,0.055), rgba(255,255,255,0.012));
   border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 36px 32px 28px;
+  box-shadow: 0 32px 64px rgba(0,0,0,0.6), 0 1px 0 rgba(255,255,255,0.07) inset;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* ── header ── */
+.card-head {
+  display: flex; align-items: center; gap: 13px; margin-bottom: 28px;
+}
+.head-icon {
+  width: 42px; height: 42px; border-radius: 11px; flex-shrink: 0;
+  background: linear-gradient(150deg, var(--blue), var(--cyan2));
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 22px rgba(56,189,248,0.3);
+}
+.head-icon svg { width: 20px; height: 20px; }
+.head-text strong { display:block; font-size:13px; font-weight:700; color:var(--ice); letter-spacing:-0.01em; }
+.head-text span { font-size:10.5px; color:var(--slate-d); letter-spacing:0.04em; }
+
+h1 { font-size: 21px; font-weight: 700; letter-spacing: -0.025em; margin-bottom: 6px; color: var(--ice); }
+.sub { font-size: 12px; color: var(--slate); line-height: 1.6; margin-bottom: 26px; }
+
+/* ── demo accounts strip ── */
+.demo-strip {
+  margin-bottom: 24px;
+  padding: 14px 15px;
   border-radius: 12px;
-  padding: 36px 32px;
-  box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+  background: rgba(56,189,248,0.05);
+  border: 1px solid rgba(56,189,248,0.2);
 }
-.brand-row {
-  display: flex; align-items: center; gap: 12px; margin-bottom: 24px;
+.demo-label {
+  font-size: 10px; color: var(--slate-d); letter-spacing: 0.1em;
+  text-transform: uppercase; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 7px;
 }
-.brand-icon {
-  width: 38px; height: 38px; border-radius: 8px;
-  background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.35);
-  color: var(--accent); display: flex; align-items: center; justify-content: center;
+.demo-label::before {
+  content: '';
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 6px var(--success);
+  animation: pulse-dot 2.4s ease-in-out infinite;
 }
-.brand-title { font-family: var(--font-mono); font-size: 14px; font-weight: 700; }
-.brand-sub { font-size: 11px; color: var(--muted); }
-h1 { font-size: 22px; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.02em; }
-.subtitle { font-size: 13px; color: var(--muted); margin-bottom: 24px; line-height: 1.5; }
+@keyframes pulse-dot {
+  0%,100% { box-shadow: 0 0 0 0 rgba(52,211,153,0.5); }
+  50%      { box-shadow: 0 0 0 5px rgba(52,211,153,0); }
+}
+.demo-cards { display: flex; flex-direction: column; gap: 8px; }
+.demo-card {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 12px; border-radius: 9px; cursor: pointer;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(148,178,222,0.1);
+  transition: border-color 0.18s, background 0.18s, transform 0.18s var(--ease);
+  gap: 10px;
+}
+.demo-card:hover {
+  border-color: rgba(56,189,248,0.4);
+  background: rgba(56,189,248,0.07);
+  transform: translateX(2px);
+}
+.demo-card:active { transform: scale(0.98); }
+.demo-card-info { flex: 1; min-width: 0; }
+.demo-role {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.08em; margin-bottom: 3px;
+}
+.demo-role.admin { color: var(--cyan); }
+.demo-role.coord { color: var(--amber); }
+.demo-email { font-size: 11.5px; color: var(--slate); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.demo-pass-wrap { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+.demo-pass {
+  font-size: 11px; color: var(--slate-d);
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+  border-radius: 5px; padding: 3px 8px; letter-spacing: 0.03em;
+  white-space: nowrap; max-width: 130px; overflow: hidden; text-overflow: ellipsis;
+  cursor: pointer; transition: color 0.15s, border-color 0.15s;
+}
+.demo-pass:hover { color: var(--ice); border-color: rgba(56,189,248,0.3); }
+.fill-btn {
+  flex-shrink: 0;
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 11px; border-radius: 6px;
+  background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.3);
+  color: var(--cyan); font-size: 10.5px; font-weight: 700;
+  cursor: pointer; white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.fill-btn:hover { background: rgba(56,189,248,0.2); border-color: var(--cyan); color: #fff; }
+.fill-btn svg { width: 10px; height: 10px; }
+
+/* ── divider ── */
+.divider {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 20px; color: var(--slate-d); font-size: 11px; letter-spacing: 0.06em;
+}
+.divider::before, .divider::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+
+/* ── form ── */
 .error-box {
-  display: none; padding: 11px 13px; border-radius: 8px; margin-bottom: 16px;
-  background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.35);
-  color: #fca5a5; font-size: 13px;
+  display: none; padding: 11px 13px; border-radius: 9px; margin-bottom: 16px;
+  background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.3);
+  color: #fca5a5; font-size: 12px; line-height: 1.5;
 }
 .error-box.show { display: block; }
-.field { margin-bottom: 16px; }
-.field label {
-  display: block; font-size: 12px; font-weight: 600; color: var(--muted);
-  margin-bottom: 7px;
-}
+
+.field { margin-bottom: 15px; }
+.field label { display:block; font-size:11px; font-weight:600; color:var(--slate); margin-bottom:7px; letter-spacing:0.04em; text-transform:uppercase; }
+.field-wrap { position: relative; }
 .field input {
-  width: 100%; padding: 11px 13px; border-radius: 8px;
-  background: var(--bg); border: 1px solid var(--border); color: var(--text);
-  font-size: 14px; font-family: var(--font-sans); outline: none;
-  transition: border-color 0.2s ease;
+  width: 100%; padding: 11px 13px; border-radius: 9px;
+  background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+  color: var(--ice); font-size: 13px; font-family: var(--mono); outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
-.field input:focus { border-color: var(--accent); }
+.field input:focus {
+  border-color: rgba(56,189,248,0.5);
+  box-shadow: 0 0 0 3px rgba(56,189,248,0.1);
+}
+.eye-btn {
+  position: absolute; right: 11px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; color: var(--slate-d); cursor: pointer; padding: 2px;
+  display: flex; align-items: center;
+  transition: color 0.15s;
+}
+.eye-btn:hover { color: var(--slate); }
+.eye-btn svg { width: 15px; height: 15px; }
+
 .submit-btn {
-  width: 100%; padding: 12px 16px; border: none; border-radius: 8px;
-  background: var(--accent); color: #08101c; font-weight: 700; font-size: 14px;
-  font-family: var(--font-sans); cursor: pointer; transition: background 0.2s ease;
-  margin-top: 6px;
+  width: 100%; padding: 13px 16px; border: none; border-radius: 10px;
+  background: linear-gradient(120deg, var(--blue), var(--cyan2));
+  color: #04101c; font-weight: 700; font-size: 14px; font-family: var(--mono);
+  cursor: pointer; margin-top: 6px;
+  box-shadow: 0 6px 20px rgba(30,136,229,0.4);
+  transition: opacity 0.2s, transform 0.2s var(--ease), box-shadow 0.2s;
 }
-.submit-btn:hover { background: var(--accent-hover); }
-.submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
-.quick-fill {
-  display: none; margin-top: 16px; padding: 12px; border-radius: 8px;
-  background: rgba(56,189,248,0.06); border: 1px dashed rgba(56,189,248,0.28);
+.submit-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(56,189,248,0.4); }
+.submit-btn:active { transform: scale(0.99); }
+.submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.spinner {
+  display: inline-block; width: 13px; height: 13px; border-radius: 50%;
+  border: 2px solid rgba(4,16,28,0.3); border-top-color: #04101c;
+  animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 7px;
 }
-.quick-fill.show { display: block; }
-.quick-fill-title { font-size: 11px; color: var(--muted); font-family: var(--font-mono); margin-bottom: 8px; }
-.quick-fill-btns { display: flex; gap: 8px; flex-wrap: wrap; }
-.qf-btn {
-  flex: 1; min-width: 120px; padding: 8px 10px; border-radius: 6px;
-  border: 1px solid rgba(56,189,248,0.35); background: rgba(56,189,248,0.1);
-  color: var(--accent); font-size: 12px; font-weight: 600; cursor: pointer;
-  font-family: var(--font-mono); transition: all 0.16s ease;
-}
-.qf-btn:hover { background: rgba(56,189,248,0.2); }
-.footer-link {
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── footer ── */
+.card-foot {
   margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border);
   text-align: center;
 }
-.footer-link a {
-  color: var(--muted); font-size: 12px; text-decoration: none; font-family: var(--font-mono);
+.card-foot a {
+  color: var(--slate-d); font-size: 11.5px; text-decoration: none;
+  transition: color 0.15s;
 }
-.footer-link a:hover { color: var(--accent); }
+.card-foot a:hover { color: var(--cyan); }
+
+/* ── toast ── */
+#toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(12px);
+  background: var(--panel2); border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px 18px; font-size: 12px; color: var(--ice);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s var(--ease);
+  z-index: 999; white-space: nowrap;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
 <div class="bg-grid"></div>
+<div class="bg-glow-a"></div>
+<div class="bg-glow-b"></div>
+<div id="toast"></div>
 
-<main class="login-card">
-  <div class="brand-row">
-    <img src="assets/sbg-logo.svg" alt="AWS Student Builders Group" width="40" height="40" style="border-radius:8px;display:block;flex-shrink:0;">
-    <div>
-      <div class="brand-title">Rungta Event Cell · SBG</div>
-      <div class="brand-sub">Restricted Administrative Access</div>
+<main class="card">
+
+  <!-- Header -->
+  <div class="card-head">
+    <div class="head-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+    </div>
+    <div class="head-text">
+      <strong>Rungta Event Cell · SBG</strong>
+      <span>RESTRICTED ADMINISTRATIVE ACCESS</span>
     </div>
   </div>
 
-  <h1>Sign in to Admin Portal</h1>
-  <p class="subtitle">Authenticate with your Rungta University administrator credentials to view registrations, analytics, and event controls.</p>
+  <h1>Admin Portal</h1>
+  <p class="sub">Sign in with your administrator credentials or use a demo account below.</p>
 
+  <!-- Demo accounts — rendered by JS from /api/admin/demo-credentials -->
+  <div class="demo-strip" id="demoStrip" style="display:none">
+    <div class="demo-label">Demo Credentials — Click to Auto-Fill</div>
+    <div class="demo-cards" id="demoCards"></div>
+  </div>
+
+  <div class="divider">OR ENTER MANUALLY</div>
+
+  <!-- Error -->
   <div class="error-box" id="errorBox" role="alert"></div>
 
-  <form id="adminLoginForm" novalidate>
+  <!-- Form -->
+  <form id="loginForm" novalidate>
     <div class="field">
-      <label for="email">Administrator Email</label>
+      <label for="email">Email</label>
       <input type="email" id="email" name="email" placeholder="admin@rungta.ac.in" autocomplete="username" required>
     </div>
     <div class="field">
       <label for="password">Password</label>
-      <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+      <div class="field-wrap">
+        <input type="password" id="password" name="password" placeholder="••••••••••••" autocomplete="current-password" required>
+        <button type="button" class="eye-btn" id="eyeBtn" aria-label="Toggle password visibility">
+          <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
     </div>
-    <button type="submit" class="submit-btn" id="loginBtn">Sign In</button>
+    <button type="submit" class="submit-btn" id="loginBtn">Sign In to Dashboard</button>
   </form>
 
-  <div class="quick-fill" id="quickFillBox">
-    <div class="quick-fill-title">Quick Auto-Fill (Local Dev Mode)</div>
-    <div class="quick-fill-btns" id="quickFillBtns"></div>
-  </div>
-
-  <div class="footer-link">
-    <a href="/">← Return to Rungta University Event Hub</a>
+  <div class="card-foot">
+    <a href="/">← Back to Rungta University Event Hub</a>
   </div>
 </main>
 
 <script>
 (function () {
-  const form = document.getElementById('adminLoginForm');
-  const errBox = document.getElementById('errorBox');
-  const btn = document.getElementById('loginBtn');
+  const form     = document.getElementById('loginForm');
+  const errBox   = document.getElementById('errorBox');
+  const loginBtn = document.getElementById('loginBtn');
+  const eyeBtn   = document.getElementById('eyeBtn');
+  const eyeIcon  = document.getElementById('eyeIcon');
+  const pwInput  = document.getElementById('password');
+  const toast    = document.getElementById('toast');
 
-  async function loadQuickFill() {
+  /* ── password show/hide ── */
+  eyeBtn.addEventListener('click', () => {
+    const show = pwInput.type === 'password';
+    pwInput.type = show ? 'text' : 'password';
+    eyeIcon.innerHTML = show
+      ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>'
+      : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+  });
+
+  /* ── toast ── */
+  let toastTimer;
+  function showToast(msg) {
+    clearTimeout(toastTimer);
+    toast.textContent = msg;
+    toast.classList.add('show');
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  /* ── fill credentials ── */
+  function fillCreds(email, password) {
+    document.getElementById('email').value = email;
+    pwInput.value = password;
+    errBox.classList.remove('show');
+    showToast('✓ Credentials filled — click Sign In');
+  }
+
+  /* ── load demo credentials from server ── */
+  async function loadDemo() {
     try {
       const res = await fetch('/api/admin/demo-credentials', { cache: 'no-store' });
       if (!res.ok) return;
       const data = await res.json();
       if (!data.enabled || !Array.isArray(data.accounts) || !data.accounts.length) return;
-      const box = document.getElementById('quickFillBox');
-      const wrap = document.getElementById('quickFillBtns');
-      wrap.innerHTML = '';
+
+      const strip = document.getElementById('demoStrip');
+      const cards = document.getElementById('demoCards');
+      cards.innerHTML = '';
+
       data.accounts.forEach(acc => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'qf-btn';
-        b.textContent = 'Auto-Fill: ' + acc.label;
-        b.addEventListener('click', () => {
-          document.getElementById('email').value = acc.email;
-          document.getElementById('password').value = acc.password;
-          errBox.classList.remove('show');
+        const roleClass = acc.role === 'super_admin' ? 'admin' : 'coord';
+        const roleLabel = acc.role === 'super_admin' ? 'Super Admin' : 'Coordinator';
+
+        const card = document.createElement('div');
+        card.className = 'demo-card';
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('aria-label', 'Auto-fill ' + roleLabel + ' credentials');
+        card.innerHTML = `
+          <div class="demo-card-info">
+            <div class="demo-role ${roleClass}">${roleLabel}</div>
+            <div class="demo-email">${acc.email}</div>
+          </div>
+          <div class="demo-pass-wrap">
+            <div class="demo-pass" title="Click to copy password">${acc.password}</div>
+            <button type="button" class="fill-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+              Fill
+            </button>
+          </div>
+        `;
+
+        /* click anywhere on card or fill btn */
+        card.addEventListener('click', () => fillCreds(acc.email, acc.password));
+        card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') fillCreds(acc.email, acc.password); });
+
+        /* copy password on clicking the password pill */
+        card.querySelector('.demo-pass').addEventListener('click', e => {
+          e.stopPropagation();
+          navigator.clipboard?.writeText(acc.password).then(() => showToast('Password copied!')).catch(() => {});
         });
-        wrap.appendChild(b);
+
+        cards.appendChild(card);
       });
-      box.classList.add('show');
+
+      strip.style.display = 'block';
     } catch {}
   }
-  loadQuickFill();
 
+  loadDemo();
+
+  /* ── error ── */
   function showError(msg) {
     errBox.textContent = msg;
     errBox.classList.add('show');
+    loginBtn.disabled = false;
+    loginBtn.innerHTML = 'Sign In to Dashboard';
   }
 
-  form.addEventListener('submit', async function (e) {
+  /* ── submit ── */
+  form.addEventListener('submit', async e => {
     e.preventDefault();
     errBox.classList.remove('show');
-    const email = document.getElementById('email').value.trim();
-    const password = document.getElementById('password').value;
+
+    const email    = document.getElementById('email').value.trim();
+    const password = pwInput.value;
 
     if (!email || !password) {
-      showError('Please enter both your administrator email and password.');
+      showError('Enter both your email and password.');
       return;
     }
 
-    btn.disabled = true;
-    btn.textContent = 'Verifying...';
+    loginBtn.disabled = true;
+    loginBtn.innerHTML = '<span class="spinner"></span>Verifying…';
 
     try {
-      const res = await fetch('/api/admin/login', {
+      const res  = await fetch('/api/admin/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
       });
       const data = await res.json();
+
       if (!res.ok) {
-        showError(data.error || 'Authentication failed.');
-        btn.disabled = false;
-        btn.textContent = 'Sign In';
+        showError(data.error || 'Authentication failed. Check your credentials.');
         return;
       }
       window.location.href = '/admin';
     } catch {
-      showError('Unable to reach authentication server. Please try again.');
-      btn.disabled = false;
-      btn.textContent = 'Sign In';
+      showError('Cannot reach authentication server. Is the server running?');
     }
   });
 })();
