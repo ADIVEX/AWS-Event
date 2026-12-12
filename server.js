@@ -163,16 +163,16 @@ function formatISTShort(iso) {
 
 function createApp(options = {}) {
   const rootDir = options.rootDir || __dirname;
-  const store = createDatabase();
+  const store = createDatabase(options.dbPath);
   const SESSION_COOKIE = 'rungta_admin_session';
 
-  async function getAuthAdmin(req) {
+  function getAuthAdmin(req) {
     const cookies = parseCookies(req);
-    return await store.getSessionAdmin(cookies[SESSION_COOKIE]);
+    return store.getSessionAdmin(cookies[SESSION_COOKIE]);
   }
 
-  async function requireAdmin(req, res, allowedRoles = ['super_admin', 'coordinator']) {
-    const admin = await getAuthAdmin(req);
+  function requireAdmin(req, res, allowedRoles = ['super_admin', 'coordinator']) {
+    const admin = getAuthAdmin(req);
     if (!admin) {
       sendJson(res, 401, { error: 'Authentication required. Please sign in.' });
       return null;
@@ -208,11 +208,11 @@ function createApp(options = {}) {
 
       // ===== API ROUTES =====
       if (pathname === '/api/health' && method === 'GET') {
-        return sendJson(res, 200, { ok: true, database: 'postgresql', timestamp: new Date().toISOString() });
+        return sendJson(res, 200, { ok: true, database: 'sqlite', timestamp: new Date().toISOString() });
       }
 
       if (pathname === '/api/public/catalog' && method === 'GET') {
-        return sendJson(res, 200, await store.getPublicCatalog());
+        return sendJson(res, 200, store.getPublicCatalog());
       }
 
       if (pathname === '/api/assistant' && method === 'POST') {
@@ -224,7 +224,7 @@ function createApp(options = {}) {
 
         const currentPage = String(body.currentPage || '/').slice(0, 120);
         const history = Array.isArray(body.history) ? body.history.slice(-6) : [];
-        const catalog = await store.getPublicCatalog();
+        const catalog = store.getPublicCatalog();
 
         const allowedPages = [
           { label: 'Home', href: '/index.html', desc: 'Overview, countdown, highlights & pass verification' },
@@ -402,8 +402,8 @@ function createApp(options = {}) {
       if (pathname === '/api/registrations' && method === 'POST') {
         const body = await readJsonBody(req);
         const clean = validateRegistrationPayload(body);
-        const registration = await store.createRegistration(clean);
-        const catalog = await store.getPublicCatalog();
+        const registration = store.createRegistration(clean);
+        const catalog = store.getPublicCatalog();
         const ev = catalog.events.find(e => e.id === registration.eventId) || null;
         const configuredFrom = (process.env.SMTP_FROM || process.env.SMTP_USER || 'ap2027286@gmail.com').trim();
         const notifyEmail = (process.env.NOTIFICATION_EMAIL || 'ap2027286@gmail.com').trim();
@@ -422,7 +422,7 @@ function createApp(options = {}) {
             html: emailPayload.html
           }).catch(() => {});
         }
-        await store.recordEmailLog({
+        store.recordEmailLog({
           registrationId: registration.id,
           recipientEmail: registration.email,
           subject: emailPayload.subject,
@@ -465,7 +465,7 @@ function createApp(options = {}) {
         const existing = store.getEmailLogByRegistrationId(regId);
         if (!existing) return sendJson(res, 404, { error: 'Registration email log not found.' });
         if (body.deliveryStatus === 'sent' && existing.delivery_status !== 'sent') {
-          await store.recordEmailLog({
+          store.recordEmailLog({
             registrationId: regId,
             recipientEmail: existing.recipient_email,
             subject: existing.subject,
@@ -481,7 +481,7 @@ function createApp(options = {}) {
       if (pathname === '/api/registrations/verify' && method === 'GET') {
         const q = urlObj.searchParams.get('q') || '';
         if (!q.trim()) return sendJson(res, 400, { error: 'Provide a Registration ID or Email address.' });
-        const matches = await store.verifyRegistration(q);
+        const matches = store.verifyRegistration(q);
         return sendJson(res, 200, { matches });
       }
 
@@ -516,7 +516,7 @@ function createApp(options = {}) {
         if (!email || !password) {
           return sendJson(res, 400, { error: 'Email and password are required.' });
         }
-        const auth = await store.authenticateAdmin(email, password);
+        const auth = store.authenticateAdmin(email, password);
         if (!auth) {
           return sendJson(res, 401, { error: 'Invalid administrator credentials.' });
         }
@@ -526,7 +526,7 @@ function createApp(options = {}) {
 
       if (pathname === '/api/admin/logout' && method === 'POST') {
         const cookies = parseCookies(req);
-        await store.revokeSession(cookies[SESSION_COOKIE]);
+        store.revokeSession(cookies[SESSION_COOKIE]);
         return sendJson(
           res,
           200,
@@ -536,26 +536,26 @@ function createApp(options = {}) {
       }
 
       if (pathname === '/api/admin/me' && method === 'GET') {
-        const admin = await requireAdmin(req, res);
+        const admin = requireAdmin(req, res);
         if (!admin) return;
         return sendJson(res, 200, { admin });
       }
 
       // ===== PROTECTED ADMIN DATA ROUTES =====
       if (pathname === '/api/admin/overview' && method === 'GET') {
-        const admin = await requireAdmin(req, res);
+        const admin = requireAdmin(req, res);
         if (!admin) return;
-        return sendJson(res, 200, await store.getAdminOverview());
+        return sendJson(res, 200, store.getAdminOverview());
       }
 
       if (pathname === '/api/admin/analytics' && method === 'GET') {
-        const admin = await requireAdmin(req, res);
+        const admin = requireAdmin(req, res);
         if (!admin) return;
-        return sendJson(res, 200, await store.getAnalytics());
+        return sendJson(res, 200, store.getAnalytics());
       }
 
       if (pathname === '/api/admin/registrations/export' && method === 'GET') {
-        const admin = await requireAdmin(req, res);
+        const admin = requireAdmin(req, res);
         if (!admin) return;
         const format = String(urlObj.searchParams.get('format') || 'csv').toLowerCase();
         const filterOpts = {
@@ -566,7 +566,7 @@ function createApp(options = {}) {
           dateTo: urlObj.searchParams.get('dateTo') || '',
           sort: urlObj.searchParams.get('sort') || 'newest'
         };
-        const rows = await store.listAllFilteredRegistrationsForExport(filterOpts);
+        const rows = store.listAllFilteredRegistrationsForExport(filterOpts);
         const dateTag = store.toISTDate();
 
         if (format === 'pdf') {
@@ -650,10 +650,10 @@ function createApp(options = {}) {
       }
 
       if (pathname === '/api/admin/events/export' && method === 'GET') {
-        const admin = await requireAdmin(req, res);
+        const admin = requireAdmin(req, res);
         if (!admin) return;
         const format = String(urlObj.searchParams.get('format') || 'pdf').toLowerCase();
-        const events = await store.getAdminOverview().events;
+        const events = store.getAdminOverview().events;
         const dateTag = store.toISTDate();
 
         if (format === 'pdf') {
@@ -713,10 +713,10 @@ function createApp(options = {}) {
       }
 
       if (pathname === '/api/admin/resources/export' && method === 'GET') {
-        const admin = await requireAdmin(req, res);
+        const admin = requireAdmin(req, res);
         if (!admin) return;
         const format = String(urlObj.searchParams.get('format') || 'pdf').toLowerCase();
-        const catalog = await store.getPublicCatalog();
+        const catalog = store.getPublicCatalog();
         const dateTag = store.toISTDate();
 
         if (format === 'pdf') {
@@ -769,9 +769,9 @@ function createApp(options = {}) {
       }
 
       if (pathname === '/api/admin/registrations' && method === 'GET') {
-        const admin = await requireAdmin(req, res);
+        const admin = requireAdmin(req, res);
         if (!admin) return;
-        const data = await store.listRegistrations({
+        const data = store.listRegistrations({
           search: urlObj.searchParams.get('search') || '',
           status: urlObj.searchParams.get('status') || 'all',
           eventId: urlObj.searchParams.get('eventId') || 'all',
@@ -785,11 +785,11 @@ function createApp(options = {}) {
       }
 
       if (pathname === '/api/admin/registrations' && method === 'POST') {
-        const admin = await requireAdmin(req, res);
+        const admin = requireAdmin(req, res);
         if (!admin) return;
         const body = await readJsonBody(req);
         const clean = validateRegistrationPayload(body);
-        const registration = await store.createRegistration({
+        const registration = store.createRegistration({
           ...clean,
           status: body.status || 'checked-in',
           actor: admin.email
@@ -801,37 +801,37 @@ function createApp(options = {}) {
       if (regMatch) {
         const regId = decodeURIComponent(regMatch[1]);
         if (method === 'GET') {
-          const admin = await requireAdmin(req, res);
+          const admin = requireAdmin(req, res);
           if (!admin) return;
-          const reg = await store.getRegistrationById(regId);
+          const reg = store.getRegistrationById(regId);
           if (!reg) return sendJson(res, 404, { error: 'Registration not found.' });
           return sendJson(res, 200, { registration: reg });
         }
         if (method === 'PATCH') {
-          const admin = await requireAdmin(req, res);
+          const admin = requireAdmin(req, res);
           if (!admin) return;
           const body = await readJsonBody(req);
-          const updated = await store.updateRegistrationStatus(regId, body.status, admin.email);
+          const updated = store.updateRegistrationStatus(regId, body.status, admin.email);
           if (!updated) return sendJson(res, 404, { error: 'Registration not found.' });
           return sendJson(res, 200, { registration: updated });
         }
         if (method === 'DELETE') {
-          const admin = await requireAdmin(req, res, ['super_admin']);
+          const admin = requireAdmin(req, res, ['super_admin']);
           if (!admin) return;
-          const ok = await store.deleteRegistration(regId, admin.email);
+          const ok = store.deleteRegistration(regId, admin.email);
           if (!ok) return sendJson(res, 404, { error: 'Registration not found.' });
           return sendJson(res, 200, { ok: true });
         }
       }
 
       if (pathname === '/api/admin/events' && method === 'POST') {
-        const admin = await requireAdmin(req, res, ['super_admin']);
+        const admin = requireAdmin(req, res, ['super_admin']);
         if (!admin) return;
         const body = await readJsonBody(req);
         if (!body.title || !body.date) {
           return sendJson(res, 400, { error: 'Event title and date are required.' });
         }
-        const event = await store.upsertEvent(body, admin.email);
+        const event = store.upsertEvent(body, admin.email);
         return sendJson(res, 200, { event });
       }
 
@@ -839,58 +839,58 @@ function createApp(options = {}) {
       if (evMatch) {
         const evId = decodeURIComponent(evMatch[1]);
         if (method === 'PUT') {
-          const admin = await requireAdmin(req, res, ['super_admin']);
+          const admin = requireAdmin(req, res, ['super_admin']);
           if (!admin) return;
           const body = await readJsonBody(req);
-          const event = await store.upsertEvent({ ...body, id: evId }, admin.email);
+          const event = store.upsertEvent({ ...body, id: evId }, admin.email);
           return sendJson(res, 200, { event });
         }
         if (method === 'DELETE') {
-          const admin = await requireAdmin(req, res, ['super_admin']);
+          const admin = requireAdmin(req, res, ['super_admin']);
           if (!admin) return;
-          const ok = await store.deleteEvent(evId, admin.email);
+          const ok = store.deleteEvent(evId, admin.email);
           if (!ok) return sendJson(res, 404, { error: 'Event not found.' });
           return sendJson(res, 200, { ok: true });
         }
       }
 
       if (pathname === '/api/admin/speakers' && method === 'POST') {
-        const admin = await requireAdmin(req, res, ['super_admin']);
+        const admin = requireAdmin(req, res, ['super_admin']);
         if (!admin) return;
         const body = await readJsonBody(req);
         if (!body.name || !body.role) return sendJson(res, 400, { error: 'Speaker name and role are required.' });
-        return sendJson(res, 200, { speaker: await store.upsertSpeaker(body, admin.email) });
+        return sendJson(res, 200, { speaker: store.upsertSpeaker(body, admin.email) });
       }
 
       const spMatch = pathname.match(/^\/api\/admin\/speakers\/([^/]+)$/);
       if (spMatch && method === 'DELETE') {
-        const admin = await requireAdmin(req, res, ['super_admin']);
+        const admin = requireAdmin(req, res, ['super_admin']);
         if (!admin) return;
-        const ok = await store.deleteSpeaker(decodeURIComponent(spMatch[1]), admin.email);
+        const ok = store.deleteSpeaker(decodeURIComponent(spMatch[1]), admin.email);
         return ok ? sendJson(res, 200, { ok: true }) : sendJson(res, 404, { error: 'Speaker not found.' });
       }
 
       if (pathname === '/api/admin/venues' && method === 'POST') {
-        const admin = await requireAdmin(req, res, ['super_admin']);
+        const admin = requireAdmin(req, res, ['super_admin']);
         if (!admin) return;
         const body = await readJsonBody(req);
         if (!body.name || !body.block) return sendJson(res, 400, { error: 'Venue name and block are required.' });
-        return sendJson(res, 200, { venue: await store.upsertVenue(body, admin.email) });
+        return sendJson(res, 200, { venue: store.upsertVenue(body, admin.email) });
       }
 
       const vnMatch = pathname.match(/^\/api\/admin\/venues\/([^/]+)$/);
       if (vnMatch && method === 'DELETE') {
-        const admin = await requireAdmin(req, res, ['super_admin']);
+        const admin = requireAdmin(req, res, ['super_admin']);
         if (!admin) return;
-        const ok = await store.deleteVenue(decodeURIComponent(vnMatch[1]), admin.email);
+        const ok = store.deleteVenue(decodeURIComponent(vnMatch[1]), admin.email);
         return ok ? sendJson(res, 200, { ok: true }) : sendJson(res, 404, { error: 'Venue not found.' });
       }
 
       if (pathname === '/api/admin/announcement' && method === 'PUT') {
-        const admin = await requireAdmin(req, res, ['super_admin']);
+        const admin = requireAdmin(req, res, ['super_admin']);
         if (!admin) return;
         const body = await readJsonBody(req);
-        return sendJson(res, 200, { announcement: await store.updateAnnouncement(body, admin.email) });
+        return sendJson(res, 200, { announcement: store.updateAnnouncement(body, admin.email) });
       }
 
       if (pathname.startsWith('/api/')) {
@@ -954,14 +954,9 @@ function createApp(options = {}) {
 if (require.main === module) {
   const port = parseInt(process.env.PORT, 10) || 3000;
   const { server, store } = createApp();
-  store.init().then(() => {
-    server.listen(port, () => {
-      console.log(`Rungta Event Hub listening on http://localhost:${port}`);
-      console.log('Database: PostgreSQL (Supabase)');
-    });
-  }).catch(err => {
-    console.error('Failed to initialise database:', err.message);
-    process.exit(1);
+  server.listen(port, () => {
+    console.log(`Rungta Event Hub server listening on http://localhost:${port}`);
+    console.log(`SQLite database: ${store.dbPath}`);
   });
 }
 
