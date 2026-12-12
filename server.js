@@ -961,4 +961,13 @@ if (require.main === module) {
   });
 }
 
-module.exports = { createApp };
+let defaultApp = null;
+function defaultHandler(req, res) {
+  if (!defaultApp) {
+    defaultApp = createApp({ rootDir: __dirname });
+  }
+  return defaultApp.handleRequest(req, res);
+}
+defaultHandler.createApp = createApp;
+
+module.exports = defaultHandler;
