@@ -312,34 +312,46 @@
   /* ════════════════════════════════════════════════
      5. INTERSECTION OBSERVER (scroll reveal)
   ════════════════════════════════════════════════ */
+  function revealElement(el) {
+    if (!el || el.classList.contains('m-visible')) return;
+    el.classList.add('m-visible');
+    io.unobserve(el);
+
+    /* trigger number count-up for stat numbers */
+    el.querySelectorAll('.stat-num, .cd-val, .stat-card b, .countdown .unit b').forEach(numEl => {
+      countUp(numEl);
+    });
+    /* also trigger if the visible element itself is a number */
+    if (el.matches('.stat-num, .cd-val, .stat-card b')) countUp(el);
+
+    /* animate seat bars */
+    el.querySelectorAll('.seat-fill').forEach(fill => {
+      const w = fill.style.width || fill.getAttribute('style')?.match(/width:\s*([\d.]+%)/)?.[1];
+      if (w) {
+        fill.style.setProperty('--bar-w', w);
+        fill.style.width = '0';
+        requestAnimationFrame(() => fill.classList.add('m-bar-go'));
+      }
+    });
+  }
+
   const io = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (!entry.isIntersecting) return;
-      const el = entry.target;
-      el.classList.add('m-visible');
-      io.unobserve(el);
-
-      /* trigger number count-up for stat numbers */
-      el.querySelectorAll('.stat-num, .cd-val, .stat-card b, .countdown .unit b').forEach(numEl => {
-        countUp(numEl);
-      });
-      /* also trigger if the visible element itself is a number */
-      if (el.matches('.stat-num, .cd-val, .stat-card b')) countUp(el);
-
-      /* animate seat bars */
-      el.querySelectorAll('.seat-fill').forEach(fill => {
-        const w = fill.style.width || fill.getAttribute('style')?.match(/width:\s*([\d.]+%)/)?.[1];
-        if (w) {
-          fill.style.setProperty('--bar-w', w);
-          fill.style.width = '0';
-          requestAnimationFrame(() => fill.classList.add('m-bar-go'));
-        }
-      });
+      revealElement(entry.target);
     });
-  }, { threshold: 0.12, rootMargin: '0px 0px -48px 0px' });
+  }, { threshold: 0.01, rootMargin: '0px 0px 80px 0px' });
 
   function observeAll() {
-    document.querySelectorAll('.m-hidden').forEach(el => io.observe(el));
+    const viewBottom = (window.innerHeight || document.documentElement.clientHeight) + 80;
+    document.querySelectorAll('.m-hidden:not(.m-visible)').forEach(el => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= viewBottom) {
+        revealElement(el);
+      } else {
+        io.observe(el);
+      }
+    });
   }
 
   /* ════════════════════════════════════════════════
