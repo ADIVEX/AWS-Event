@@ -34,7 +34,7 @@ async function run() {
   assert(!loginHtml.includes('Rungta@EventAdmin#2026'), 'admin-login.html must not expose admin password');
 
   // Syntax check all JS and inline scripts
-  for (const jsFile of ['server.js', 'api/index.js', 'lib/db.js', 'lib/env.js', 'lib/pdf.js', 'lib/email-template.js', 'lib/mailer.js', 'assets/portal-api.js', 'assets/assistant.js', 'assets/app.js']) {
+  for (const jsFile of ['server.js', 'lib/db.js', 'lib/env.js', 'lib/pdf.js', 'lib/email-template.js', 'lib/mailer.js', 'assets/portal-api.js', 'assets/assistant.js', 'assets/app.js']) {
     new vm.Script(fs.readFileSync(path.join(rootDir, jsFile), 'utf8'), { filename: jsFile });
   }
   for (const file of [...publicPages, 'admin-login.html', 'private/admin-dashboard.html']) {

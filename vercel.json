@@ -3,15 +3,15 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "functions": {
-    "api/index.js": {
+    "server.js": {
       "maxDuration": 30,
       "includeFiles": "**"
     }
   },
   "rewrites": [
     {
-      "source": "/(.*)",
-      "destination": "/api/index.js"
+      "source": "/private/(.*)",
+      "destination": "/api/not-found"
     }
   ]
 }
