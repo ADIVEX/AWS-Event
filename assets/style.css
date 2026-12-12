@@ -36,8 +36,8 @@ img{max-width:100%;display:block;}
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
 
 .wrap{max-width:1180px;margin:0 auto;padding:0 28px;}
-section{position:relative;padding:120px 0;}
-@media(max-width:768px){section{padding:80px 0;} .wrap{padding:0 20px;}}
+section{position:relative;padding:64px 0;}
+@media(max-width:768px){section{padding:48px 0;} .wrap{padding:0 20px;}}
 
 .eyebrow{
   font-family:'IBM Plex Mono',monospace;font-size:0.72rem;letter-spacing:0.12em;
@@ -156,8 +156,8 @@ nav.links a.active::after{content:'';position:absolute;left:0;right:0;bottom:-8p
 @keyframes blink{50%{opacity:0;}}
 
 /* ---------- page hero (non-home pages) ---------- */
-.page-hero{padding:190px 0 70px;text-align:center;}
-@media(max-width:768px){.page-hero{padding-top:150px;}}
+.page-hero{padding:110px 0 40px;text-align:center;}
+@media(max-width:768px){.page-hero{padding:92px 0 28px;}}
 .page-hero h1{font-size:clamp(2.1rem,5vw,3.6rem);line-height:1.08;margin-bottom:18px;}
 .page-hero p{max-width:620px;margin:0 auto;color:var(--slate);font-size:1.05rem;}
 
