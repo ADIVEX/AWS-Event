@@ -8,7 +8,7 @@
     "test": "node tests/verify.js"
   },
   "engines": {
-    "node": ">=22.5.0"
+    "node": "22.x"
   },
   "license": "MIT"
 }
