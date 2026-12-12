@@ -184,20 +184,21 @@ function createApp(options = {}) {
     return admin;
   }
 
-  function serveFile(res, filePath, cacheControl = 'public, max-age=300') {
+  async function serveFile(res, filePath, cacheControl = 'public, max-age=300') {
     if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end('Not found');
       return;
     }
     const ext = path.extname(filePath).toLowerCase();
+    const content = await fs.promises.readFile(filePath);
     res.writeHead(200, {
       'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
       'Cache-Control': cacheControl,
       'X-Content-Type-Options': 'nosniff',
       'X-Frame-Options': 'SAMEORIGIN'
     });
-    fs.createReadStream(filePath).pipe(res);
+    res.end(content);
   }
 
   const handleRequest = async (req, res) => {
@@ -904,7 +905,7 @@ function createApp(options = {}) {
           res.writeHead(302, { Location: '/admin', 'Cache-Control': 'no-store' });
           return res.end();
         }
-        return serveFile(res, path.join(rootDir, 'admin-login.html'), 'no-store');
+        return await serveFile(res, path.join(rootDir, 'admin-login.html'), 'no-store');
       }
 
       if (pathname === '/admin' || pathname === '/admin.html' || pathname.startsWith('/admin/')) {
@@ -913,7 +914,7 @@ function createApp(options = {}) {
           res.writeHead(302, { Location: '/admin-login', 'Cache-Control': 'no-store' });
           return res.end();
         }
-        return serveFile(res, path.join(rootDir, 'private', 'admin-dashboard.html'), 'no-store, no-cache, must-revalidate, private');
+        return await serveFile(res, path.join(rootDir, 'private', 'admin-dashboard.html'), 'no-store, no-cache, must-revalidate, private');
       }
 
       // ===== PUBLIC STATIC FILES (STRICT ALLOWLIST) =====
@@ -923,14 +924,14 @@ function createApp(options = {}) {
       }
 
       if (PUBLIC_FILES.has(rel)) {
-        return serveFile(res, path.join(rootDir, rel), 'no-cache');
+        return await serveFile(res, path.join(rootDir, rel), 'no-cache');
       }
 
       if (rel.startsWith('assets/')) {
         const resolved = path.resolve(rootDir, rel);
         const assetsRoot = path.resolve(rootDir, 'assets');
         if (resolved.startsWith(assetsRoot + path.sep)) {
-          return serveFile(res, resolved, 'no-cache');
+          return await serveFile(res, resolved, 'no-cache');
         }
       }
 
