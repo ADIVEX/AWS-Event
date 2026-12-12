@@ -49,8 +49,6 @@
 
 ```text
 .
-├── api/
-│   └── index.js                # Vercel serverless entrypoint wrapping server.js
 ├── assets/
 │   ├── assistant.js            # Side-drawer Gemini AI Assistant UI & navigation widget
 │   ├── portal-api.js           # Shared frontend API client & assistant loader
@@ -96,6 +94,7 @@ cp .env.example .env
 | `ADMIN_PASSWORD` | Super Admin password | *(set a strong password)* |
 | `COORDINATOR_EMAIL` | Coordinator login email | `coordinator@rungta.ac.in` |
 | `COORDINATOR_PASSWORD` | Coordinator password | *(set a strong password)* |
+| `ENABLE_DEMO_AUTOFILL` | Show one-click demo credentials on `/admin-login` | `false` |
 | `SMTP_HOST` / `SMTP_PORT` | Outgoing SMTP server & port | `smtp.gmail.com` / `465` |
 | `SMTP_USER` / `SMTP_PASS` | Gmail address & App Password | `ap2027286@gmail.com` |
 | `NOTIFICATION_EMAIL` | Organizer inbox for registration copies | `ap2027286@gmail.com` |
