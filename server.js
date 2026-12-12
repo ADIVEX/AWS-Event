@@ -47,7 +47,11 @@ function parseCookies(req) {
     if (idx <= 0) continue;
     const k = part.slice(0, idx).trim();
     const v = part.slice(idx + 1).trim();
-    out[k] = decodeURIComponent(v);
+    try {
+      out[k] = decodeURIComponent(v);
+    } catch {
+      out[k] = v;
+    }
   }
   return out;
 }
@@ -166,9 +170,18 @@ function createApp(options = {}) {
   const store = createDatabase(options.dbPath);
   const SESSION_COOKIE = 'rungta_admin_session';
 
-  function getAuthAdmin(req) {
+  function getAuthToken(req) {
     const cookies = parseCookies(req);
-    return store.getSessionAdmin(cookies[SESSION_COOKIE]);
+    if (cookies[SESSION_COOKIE]) return cookies[SESSION_COOKIE];
+    const authHeader = String(req.headers.authorization || '');
+    if (authHeader.startsWith('Bearer ')) {
+      return authHeader.slice(7).trim();
+    }
+    return '';
+  }
+
+  function getAuthAdmin(req) {
+    return store.getSessionAdmin(getAuthToken(req));
   }
 
   function requireAdmin(req, res, allowedRoles = ['super_admin', 'coordinator']) {
@@ -521,18 +534,21 @@ function createApp(options = {}) {
         if (!auth) {
           return sendJson(res, 401, { error: 'Invalid administrator credentials.' });
         }
-        const cookieVal = `${SESSION_COOKIE}=${encodeURIComponent(auth.rawToken)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=43200`;
-        return sendJson(res, 200, { admin: auth.admin, expiresAt: auth.expiresAt }, { 'Set-Cookie': cookieVal });
+        const isHttps = String(req.headers['x-forwarded-proto'] || '').includes('https');
+        const secureFlag = isHttps ? '; Secure' : '';
+        const cookieVal = `${SESSION_COOKIE}=${encodeURIComponent(auth.rawToken)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=43200${secureFlag}`;
+        return sendJson(res, 200, { admin: auth.admin, expiresAt: auth.expiresAt, token: auth.rawToken }, { 'Set-Cookie': cookieVal });
       }
 
       if (pathname === '/api/admin/logout' && method === 'POST') {
-        const cookies = parseCookies(req);
-        store.revokeSession(cookies[SESSION_COOKIE]);
+        store.revokeSession(getAuthToken(req));
+        const isHttps = String(req.headers['x-forwarded-proto'] || '').includes('https');
+        const secureFlag = isHttps ? '; Secure' : '';
         return sendJson(
           res,
           200,
           { ok: true },
-          { 'Set-Cookie': `${SESSION_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0` }
+          { 'Set-Cookie': `${SESSION_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secureFlag}` }
         );
       }
 

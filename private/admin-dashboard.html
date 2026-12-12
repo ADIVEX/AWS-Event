@@ -797,11 +797,20 @@ tbody tr:hover { background: rgba(255,255,255,0.025); }
   }
 
   async function api(url, opts = {}) {
+    let bearerToken = '';
+    try { bearerToken = sessionStorage.getItem('rungta_admin_token') || ''; } catch {}
+    const headers = {
+      'Content-Type': 'application/json',
+      ...(bearerToken ? { Authorization: 'Bearer ' + bearerToken } : {}),
+      ...(opts.headers || {})
+    };
     const res = await fetch(url, {
+      credentials: 'same-origin',
       ...opts,
-      headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) }
+      headers
     });
     if (res.status === 401) {
+      try { sessionStorage.removeItem('rungta_admin_token'); } catch {}
       window.location.href = '/admin-login';
       throw new Error('Session expired');
     }
@@ -865,7 +874,14 @@ tbody tr:hover { background: rgba(255,255,255,0.025); }
   });
 
   document.getElementById('logoutBtn').addEventListener('click', async () => {
-    await fetch('/api/admin/logout', { method: 'POST' });
+    let bearerToken = '';
+    try { bearerToken = sessionStorage.getItem('rungta_admin_token') || ''; } catch {}
+    await fetch('/api/admin/logout', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: bearerToken ? { Authorization: 'Bearer ' + bearerToken } : {}
+    });
+    try { sessionStorage.removeItem('rungta_admin_token'); } catch {}
     window.location.href = '/admin-login';
   });
 

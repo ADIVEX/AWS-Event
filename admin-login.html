@@ -429,6 +429,9 @@ h1 { font-size: 21px; font-weight: 700; letter-spacing: -0.025em; margin-bottom:
         showError(data.error || 'Authentication failed. Check your credentials.');
         return;
       }
+      if (data.token) {
+        try { sessionStorage.setItem('rungta_admin_token', data.token); } catch {}
+      }
       window.location.href = '/admin';
     } catch {
       showError('Cannot reach authentication server. Is the server running?');
